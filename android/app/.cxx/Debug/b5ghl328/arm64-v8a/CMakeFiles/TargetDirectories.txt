@@ -1,0 +1,3 @@
+/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a/CMakeFiles/serigrafia.dir
+/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a/CMakeFiles/edit_cache.dir
+/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a/CMakeFiles/rebuild_cache.dir

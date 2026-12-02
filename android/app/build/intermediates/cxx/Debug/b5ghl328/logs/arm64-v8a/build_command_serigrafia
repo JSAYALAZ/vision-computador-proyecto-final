@@ -1,0 +1,4 @@
+/home/jose/Android/Sdk/cmake/3.22.1/bin/ninja \
+  -C \
+  /home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a \
+  serigrafia

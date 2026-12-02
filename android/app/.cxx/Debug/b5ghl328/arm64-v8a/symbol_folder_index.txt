@@ -1,0 +1,1 @@
+/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/build/intermediates/cxx/Debug/b5ghl328/obj/arm64-v8a

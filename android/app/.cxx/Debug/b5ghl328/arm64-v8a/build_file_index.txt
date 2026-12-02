@@ -1,0 +1,1 @@
+/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/src/main/cpp/CMakeLists.txt

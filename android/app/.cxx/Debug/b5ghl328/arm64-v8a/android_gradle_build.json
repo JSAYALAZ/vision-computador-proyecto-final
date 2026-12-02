@@ -1,0 +1,38 @@
+{
+  "buildFiles": [
+    "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/jose/Android/Sdk/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/jose/Android/Sdk/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "serigrafia::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "arm64-v8a",
+      "artifactName": "serigrafia",
+      "output": "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/build/intermediates/cxx/Debug/b5ghl328/obj/arm64-v8a/libserigrafia.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/home/jose/Android/Sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/home/jose/Android/Sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}

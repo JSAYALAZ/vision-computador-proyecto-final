@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="etapas">
+        <item>Original</item>
+        <item>Ecualizada</item>
+        <item>Bilateral</item>
+        <item>Contorno</item>
+        <item>Difusión (kernel propio)</item>
+        <item>Posterizada</item>
+        <item>Final</item>
+    </string-array>
+    <string-array name="modos">
+        <item>CPU (cv::Mat)</item>
+        <item>GPU OpenCL (cv::UMat)</item>
+        <item>Ambos (comparativa)</item>
+    </string-array>
+    <style name="Lbl">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:layout_marginTop">6dp</item>
+    </style>
+    <style name="Sb">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>

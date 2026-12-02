@@ -1,0 +1,22 @@
+R_DEF: Internal format may change without notice
+local
+array etapas
+array modos
+id camera_view
+id lbl_bil
+id lbl_edge
+id lbl_kernel
+id lbl_levels
+id lbl_morph
+id sb_bil
+id sb_edge
+id sb_kernel
+id sb_levels
+id sb_morph
+id sp_mode
+id sp_stage
+id sw_split
+id txt_metrics
+layout activity_main
+style Lbl
+style Sb
