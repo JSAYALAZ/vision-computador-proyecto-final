@@ -50,7 +50,7 @@ def plot_sweep(df, out, tag):
                 va="center", color=INK, fontsize=9)
     style(ax, f"Tiempo de procesamiento por frame ({tag})", "Tamaño del kernel propio k (k×k)", "milisegundos")
     ax.set_ylim(bottom=0)
-    ax.legend(frameon=False, loc="upper left")
+    ax.legend(frameon=False, loc="lower right")
     fig.tight_layout()
     fig.savefig(os.path.join(out, f"{tag}_tiempo_vs_kernel.png"), dpi=200)
     plt.close(fig)
