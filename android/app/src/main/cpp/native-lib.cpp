@@ -58,7 +58,7 @@ Java_ec_edu_ups_serigrafia_MainActivity_nativeProcess(
         JNIEnv* env, jobject,
         jlong rgbaAddr, jlong outAddr,
         jint mode, jint stage, jboolean split,
-        jint kernel, jint bilateral, jint edge, jint spacing, jint morph) {
+        jint kernel, jint bilateral, jint edge, jint colorLevels, jint morph) {
 
     cv::Mat& rgba = *reinterpret_cast<cv::Mat*>(rgbaAddr);
     cv::Mat& out  = *reinterpret_cast<cv::Mat*>(outAddr);
@@ -67,7 +67,7 @@ Java_ec_edu_ups_serigrafia_MainActivity_nativeProcess(
     p.kernelK      = serigrafia::makeOdd(kernel, 3);
     p.bilateralD   = serigrafia::makeOdd(bilateral, 1);
     p.edgeThresh   = std::max<int>(edge, 1);
-    p.colorLevels  = std::clamp<int>(spacing, 2, 8);
+    p.colorLevels  = std::clamp<int>(colorLevels, 2, 8);
     p.morphK       = serigrafia::makeOdd(morph, 1);
 
     cv::cvtColor(rgba, gBgr, cv::COLOR_RGBA2BGR);   // la cámara entrega RGBA

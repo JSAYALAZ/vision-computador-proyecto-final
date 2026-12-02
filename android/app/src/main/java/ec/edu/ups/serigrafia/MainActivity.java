@@ -35,7 +35,7 @@ public class MainActivity extends CameraActivity implements CameraBridgeViewBase
     // ---- Métodos nativos (C++) ----
     private native String nativeInit();
     private native double[] nativeProcess(long rgbaAddr, long outAddr, int mode, int stage, boolean split,
-                                          int kernel, int bilateral, int edge, int spacing, int morph);
+                                          int kernel, int bilateral, int edge, int colorLevels, int morph);
 
     private CameraBridgeViewBase cameraView;
     private TextView txtMetrics;
@@ -43,7 +43,7 @@ public class MainActivity extends CameraActivity implements CameraBridgeViewBase
     private String oclInfo = "";
 
     // Parámetros leídos por el hilo de la cámara (volatile = visibles entre hilos)
-    private volatile int mode = 2, stage = 6, kernel = 15, bilateral = 9, edge = 45, spacing = 4, morph = 3;
+    private volatile int mode = 2, stage = 6, kernel = 15, bilateral = 9, edge = 45, colorLevels = 4, morph = 3;
     private volatile boolean split = true;
 
     private long lastNs = 0;
@@ -86,7 +86,7 @@ public class MainActivity extends CameraActivity implements CameraBridgeViewBase
         bindSeek(R.id.sb_kernel, R.id.lbl_kernel, "Kernel propio k", v -> kernel = v);
         bindSeek(R.id.sb_bil, R.id.lbl_bil, "Bilateral d", v -> bilateral = v);
         bindSeek(R.id.sb_edge, R.id.lbl_edge, "Umbral bordes", v -> edge = v);
-        bindSeek(R.id.sb_space, R.id.lbl_space, "Niveles de color", v -> spacing = v);
+        bindSeek(R.id.sb_levels, R.id.lbl_levels, "Niveles de color", v -> colorLevels = v);
         bindSeek(R.id.sb_morph, R.id.lbl_morph, "Morfología", v -> morph = v);
     }
 
@@ -130,7 +130,7 @@ public class MainActivity extends CameraActivity implements CameraBridgeViewBase
     public Mat onCameraFrame(CameraBridgeViewBase.CvCameraViewFrame inputFrame) {
         Mat rgba = inputFrame.rgba();
         double[] r = nativeProcess(rgba.getNativeObjAddr(), outFrame.getNativeObjAddr(),
-                mode, stage, split, kernel, bilateral, edge, spacing, morph);
+                mode, stage, split, kernel, bilateral, edge, colorLevels, morph);
 
         // FPS de toda la app (captura + proceso + dibujo)
         long now = System.nanoTime();

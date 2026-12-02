@@ -252,11 +252,11 @@ int main(int argc, char** argv) {
     AppState st;
     cv::namedWindow(WIN_CTRL, cv::WINDOW_AUTOSIZE);
     int tbKernel = prm.kernelK, tbBil = prm.bilateralD, tbEdge = prm.edgeThresh;
-    int tbSpace = prm.colorLevels, tbMorph = prm.morphK, tbStage = serigrafia::ST_FINAL;
+    int tbLevels = prm.colorLevels, tbMorph = prm.morphK, tbStage = serigrafia::ST_FINAL;
     cv::createTrackbar("Kernel propio k", WIN_CTRL, &tbKernel, 61);   // satura la carga O(k^2)
     cv::createTrackbar("Bilateral d",     WIN_CTRL, &tbBil, 31);      // O(d^2)
     cv::createTrackbar("Umbral bordes",   WIN_CTRL, &tbEdge, 150);
-    cv::createTrackbar("Niveles color",   WIN_CTRL, &tbSpace, 8);     // tintas de la paleta
+    cv::createTrackbar("Niveles color",   WIN_CTRL, &tbLevels, 8);     // tintas de la paleta
     cv::createTrackbar("Morfologia",      WIN_CTRL, &tbMorph, 9);
     cv::createTrackbar("Etapa",           WIN_CTRL, &tbStage, serigrafia::ST_COUNT - 1);
 
@@ -318,7 +318,7 @@ int main(int argc, char** argv) {
         prm.kernelK      = serigrafia::makeOdd(tbKernel, 3);
         prm.bilateralD   = serigrafia::makeOdd(tbBil, 1);
         prm.edgeThresh   = std::max(tbEdge, 1);
-        prm.colorLevels  = std::max(tbSpace, 2);
+        prm.colorLevels  = std::max(tbLevels, 2);
         prm.morphK       = serigrafia::makeOdd(tbMorph, 1);
 
         // ---------- Procesamiento según modo ----------

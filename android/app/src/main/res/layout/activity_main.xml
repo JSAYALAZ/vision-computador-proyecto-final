@@ -52,8 +52,8 @@
             <SeekBar android:id="@+id/sb_bil" style="@style/Sb" android:max="31" android:progress="9" />
             <TextView android:id="@+id/lbl_edge" style="@style/Lbl" />
             <SeekBar android:id="@+id/sb_edge" style="@style/Sb" android:max="150" android:progress="45" />
-            <TextView android:id="@+id/lbl_space" style="@style/Lbl" />
-            <SeekBar android:id="@+id/sb_space" style="@style/Sb" android:max="8" android:progress="4" />
+            <TextView android:id="@+id/lbl_levels" style="@style/Lbl" />
+            <SeekBar android:id="@+id/sb_levels" style="@style/Sb" android:max="8" android:progress="4" />
             <TextView android:id="@+id/lbl_morph" style="@style/Lbl" />
             <SeekBar android:id="@+id/sb_morph" style="@style/Sb" android:max="9" android:progress="3" />
         </LinearLayout>
