@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22.1)
-project(plumilla LANGUAGES CXX)
+project(serigrafia LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 
@@ -7,9 +7,9 @@ set(CMAKE_CXX_STANDARD 17)
 #   -DOpenCV_DIR=<OpenCV-android-sdk>/sdk/native/jni
 find_package(OpenCV REQUIRED core imgproc)
 
-add_library(plumilla SHARED native-lib.cpp)
+add_library(serigrafia SHARED native-lib.cpp)
 
 # Header compartido con la app de escritorio (proyecto_integrador_p1/common)
-target_include_directories(plumilla PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../common)
+target_include_directories(serigrafia PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../common)
 
-target_link_libraries(plumilla ${OpenCV_LIBS} log)
+target_link_libraries(serigrafia ${OpenCV_LIBS} log)

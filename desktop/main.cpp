@@ -3,9 +3,9 @@
 //  Proyecto Integrador Visión Artificial — Parte I
 //  Integrantes: Angélica Panamá, José Ayala
 //
-//  Uso:   ./plumilla_desktop            (cámara 0)
-//         ./plumilla_desktop 1          (cámara 1)
-//         ./plumilla_desktop video.mp4  (archivo de video)
+//  Uso:   ./serigrafia_desktop            (cámara 0)
+//         ./serigrafia_desktop 1          (cámara 1)
+//         ./serigrafia_desktop video.mp4  (archivo de video)
 //
 //  Ventanas:
 //   * "Serigrafia 3D (VTK)"   -> cubo 3D con el video procesado como TEXTURA
@@ -256,7 +256,7 @@ int main(int argc, char** argv) {
     cv::createTrackbar("Kernel propio k", WIN_CTRL, &tbKernel, 61);   // satura la carga O(k^2)
     cv::createTrackbar("Bilateral d",     WIN_CTRL, &tbBil, 31);      // O(d^2)
     cv::createTrackbar("Umbral bordes",   WIN_CTRL, &tbEdge, 150);
-    cv::createTrackbar("Niveles color",   WIN_CTRL, &tbSpace, 8);     // tintas por canal
+    cv::createTrackbar("Niveles color",   WIN_CTRL, &tbSpace, 8);     // tintas de la paleta
     cv::createTrackbar("Morfologia",      WIN_CTRL, &tbMorph, 9);
     cv::createTrackbar("Etapa",           WIN_CTRL, &tbStage, serigrafia::ST_COUNT - 1);
 

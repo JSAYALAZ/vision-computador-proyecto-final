@@ -1,8 +1,8 @@
-plumilla_desktop: \
+serigrafia_desktop: \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/Scrt1.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/../../../../lib/crti.o \
   /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o \
-  CMakeFiles/plumilla_desktop.dir/main.cpp.o \
+  CMakeFiles/serigrafia_desktop.dir/main.cpp.o \
   /usr/lib/libopencv_highgui.so.5.1.0 \
   /usr/lib/libopencv_videoio.so.5.1.0 \
   /usr/lib/libopencv_viz.so.5.1.0 \
@@ -146,6 +146,7 @@ plumilla_desktop: \
   /usr/lib/libgnutls.so.30 \
   /usr/lib32/libcurl.so.4 \
   /usr/lib/libcurl.so.4 \
+  /usr/lib/librist.so.4 \
   /usr/lib/libsrt.so.1.5 \
   /usr/lib/libssh.so.4 \
   /usr/lib/libzmq.so.5 \
@@ -288,6 +289,8 @@ plumilla_desktop: \
   /usr/lib/libssl.so.4 \
   /usr/lib32/libgssapi_krb5.so.2 \
   /usr/lib/libgssapi_krb5.so.2 \
+  /usr/lib/libmbedcrypto.so.16 \
+  /usr/lib/libcjson.so.1 \
   /usr/lib/libsodium.so.26 \
   /usr/lib/libpgm-5.3.so.0 \
   /usr/lib/libsoxr.so.0 \
@@ -376,7 +379,7 @@ plumilla_desktop: \
 
 /usr/lib/gcc/x86_64-pc-linux-gnu/16/crtbeginS.o:
 
-CMakeFiles/plumilla_desktop.dir/main.cpp.o:
+CMakeFiles/serigrafia_desktop.dir/main.cpp.o:
 
 /usr/lib/libopencv_highgui.so.5.1.0:
 
@@ -664,6 +667,8 @@ CMakeFiles/plumilla_desktop.dir/main.cpp.o:
 
 /usr/lib/libcurl.so.4:
 
+/usr/lib/librist.so.4:
+
 /usr/lib/libsrt.so.1.5:
 
 /usr/lib/libssh.so.4:
@@ -947,6 +952,10 @@ CMakeFiles/plumilla_desktop.dir/main.cpp.o:
 /usr/lib32/libgssapi_krb5.so.2:
 
 /usr/lib/libgssapi_krb5.so.2:
+
+/usr/lib/libmbedcrypto.so.16:
+
+/usr/lib/libcjson.so.1:
 
 /usr/lib/libsodium.so.26:
 

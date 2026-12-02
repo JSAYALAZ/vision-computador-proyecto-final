@@ -3,12 +3,12 @@ plugins {
 }
 
 android {
-    namespace 'ec.edu.ups.plumilla'
+    namespace 'ec.edu.ups.serigrafia'
     compileSdk 34
-    ndkVersion '26.1.10909125'   // use la versión de NDK instalada en su Android Studio
+    ndkVersion '27.1.12297006'   // use la versión de NDK instalada en su Android Studio
 
     defaultConfig {
-        applicationId 'ec.edu.ups.plumilla'
+        applicationId 'ec.edu.ups.serigrafia'
         minSdk 24
         targetSdk 34
         versionCode 1

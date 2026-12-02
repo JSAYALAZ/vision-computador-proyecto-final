@@ -125,7 +125,7 @@ CMAKE_PROJECT_DESCRIPTION:STATIC=
 CMAKE_PROJECT_HOMEPAGE_URL:STATIC=
 
 //Value Computed by CMake
-CMAKE_PROJECT_NAME:STATIC=plumilla_desktop
+CMAKE_PROJECT_NAME:STATIC=serigrafia_desktop
 
 //Value Computed by CMake
 CMAKE_PROJECT_SPDX_LICENSE:STATIC=
@@ -199,13 +199,13 @@ CMAKE_VERBOSE_MAKEFILE:BOOL=FALSE
 OpenCV_DIR:PATH=/usr/lib/cmake/opencv5
 
 //Value Computed by CMake
-plumilla_desktop_BINARY_DIR:STATIC=/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop/build
+serigrafia_desktop_BINARY_DIR:STATIC=/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop/build
 
 //Value Computed by CMake
-plumilla_desktop_IS_TOP_LEVEL:STATIC=ON
+serigrafia_desktop_IS_TOP_LEVEL:STATIC=ON
 
 //Value Computed by CMake
-plumilla_desktop_SOURCE_DIR:STATIC=/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop
+serigrafia_desktop_SOURCE_DIR:STATIC=/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop
 
 
 ########################

@@ -19,7 +19,7 @@
 #include "serigrafia_effect.hpp"
 #include "sys_metrics.hpp"
 
-#define TAG "PlumillaNative"
+#define TAG "SerigrafiaNative"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 
 using Clock = std::chrono::high_resolution_clock;
@@ -38,7 +38,7 @@ enum Mode { MODE_CPU = 0, MODE_GPU = 1, MODE_BOTH = 2 };
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_ec_edu_ups_plumilla_MainActivity_nativeInit(JNIEnv* env, jobject) {
+Java_ec_edu_ups_serigrafia_MainActivity_nativeInit(JNIEnv* env, jobject) {
     cv::ocl::setUseOpenCL(true);
     std::string info;
     if (cv::ocl::haveOpenCL() && cv::ocl::useOpenCL()) {
@@ -54,7 +54,7 @@ Java_ec_edu_ups_plumilla_MainActivity_nativeInit(JNIEnv* env, jobject) {
 
 // Devuelve double[] { msCpu, msGpu, ramMB, cpuPct }
 extern "C" JNIEXPORT jdoubleArray JNICALL
-Java_ec_edu_ups_plumilla_MainActivity_nativeProcess(
+Java_ec_edu_ups_serigrafia_MainActivity_nativeProcess(
         JNIEnv* env, jobject,
         jlong rgbaAddr, jlong outAddr,
         jint mode, jint stage, jboolean split,

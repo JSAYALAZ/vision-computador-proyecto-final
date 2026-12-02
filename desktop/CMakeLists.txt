@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(plumilla_desktop LANGUAGES CXX)
+project(serigrafia_desktop LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,9 +14,9 @@ find_package(OpenCV REQUIRED COMPONENTS core imgproc highgui videoio viz)
 
 message(STATUS "OpenCV ${OpenCV_VERSION} en ${OpenCV_DIR}")
 
-add_executable(plumilla_desktop main.cpp)
-target_include_directories(plumilla_desktop PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../common)
-target_link_libraries(plumilla_desktop PRIVATE ${OpenCV_LIBS})
+add_executable(serigrafia_desktop main.cpp)
+target_include_directories(serigrafia_desktop PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../common)
+target_link_libraries(serigrafia_desktop PRIVATE ${OpenCV_LIBS})
 if(WIN32)
-  target_link_libraries(plumilla_desktop PRIVATE psapi)
+  target_link_libraries(serigrafia_desktop PRIVATE psapi)
 endif()

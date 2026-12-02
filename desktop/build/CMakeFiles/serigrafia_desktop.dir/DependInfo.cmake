@@ -8,8 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop/main.cpp" "CMakeFiles/plumilla_desktop.dir/main.cpp.o" "gcc" "CMakeFiles/plumilla_desktop.dir/main.cpp.o.d"
-  "" "plumilla_desktop" "gcc" "CMakeFiles/plumilla_desktop.dir/link.d"
+  "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop/main.cpp" "CMakeFiles/serigrafia_desktop.dir/main.cpp.o" "gcc" "CMakeFiles/serigrafia_desktop.dir/main.cpp.o.d"
+  "" "serigrafia_desktop" "gcc" "CMakeFiles/serigrafia_desktop.dir/link.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

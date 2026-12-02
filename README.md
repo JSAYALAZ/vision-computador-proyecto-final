@@ -1,15 +1,16 @@
-# Proyecto Integrador — Parte I: "Grabado a Plumilla" con OpenCL + VTK
+# Proyecto Integrador — Parte I: "Serigrafía / Pop-Print" con OpenCL + VTK
 
 **Visión Artificial · Computación · Oct 2026 – Feb 2027**
 **Integrantes:** Angélica Panamá · José Ayala
 
-Efecto artístico propio que convierte el video en un **grabado a plumilla (cross-hatching)**:
-contornos a tinta + sombreado con líneas cruzadas cuya densidad depende del tono, sobre papel
-crema. Se ejecuta con dos pipelines idénticos (CPU `cv::Mat` y GPU `cv::UMat` / OpenCL), en
-**escritorio** (con el video como textura de un cubo 3D en VTK) y en **Android** (JNI + C++).
+Efecto artístico propio que convierte el video en una **serigrafía estilo pop-art**: la imagen
+se simplifica en manchas grandes, se reduce a **pocas tintas planas** de una paleta fija de alto
+contraste y se le imprime encima un **contorno oscuro** entre tintas. Se ejecuta con dos
+pipelines idénticos (CPU `cv::Mat` y GPU `cv::UMat` / OpenCL), en **escritorio** (con el video
+como textura de un cubo 3D en VTK) y en **Android** (JNI + C++).
 
 ![Etapas del efecto](docs/etapas_efecto.png)
-*Arriba: original, bilateral, bordes. Abajo: trazo (kernel propio), tramado, resultado final.*
+*Arriba: original, ecualizada (Y), bilateral. Abajo: tono limpio (kernel propio), contorno, resultado final.*
 
 ---
 
@@ -18,7 +19,7 @@ crema. Se ejecuta con dos pipelines idénticos (CPU `cv::Mat` y GPU `cv::UMat` /
 ```
 proyecto_integrador_p1/
 ├── common/
-│   ├── plumilla_effect.hpp   ← EL EFECTO (compartido escritorio + Android)
+│   ├── serigrafia_effect.hpp ← EL EFECTO (compartido escritorio + Android)
 │   └── sys_metrics.hpp       ← RAM y %CPU del proceso (Linux/Android/Windows/macOS)
 ├── desktop/
 │   ├── main.cpp              ← cámara, trackbars, benchmark, cubo VTK (cv::viz)
@@ -29,7 +30,9 @@ proyecto_integrador_p1/
 ├── tools/
 │   ├── plot_benchmark.py     ← gráficas para el informe a partir de los CSV
 │   └── prototipo_efecto.py   ← el mismo efecto en Python (para explicar/afinar)
-└── docs/etapas_efecto.png
+└── docs/
+    ├── astronauta.png        ← imagen de prueba
+    └── etapas_efecto.png     ← etapas intermedias (la genera prototipo_efecto.py)
 ```
 
 ---
@@ -66,26 +69,32 @@ drivers de la GPU (traen OpenCL). Luego `cmake -DOpenCV_DIR=...` igual que abajo
 cd desktop && mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release        # o -DOpenCV_DIR=/ruta/opencv/build
 cmake --build . -j
-./plumilla_desktop            # cámara 0
-./plumilla_desktop video.mp4  # archivo
+./serigrafia_desktop            # cámara 0
+./serigrafia_desktop 1          # cámara 1
+./serigrafia_desktop video.mp4  # archivo
 ```
+
+Si hay varias plataformas OpenCL (p. ej. NVIDIA + PoCL), la app elige el driver del fabricante.
+Para forzar un dispositivo: `OPENCV_OPENCL_DEVICE=NVIDIA:GPU: ./serigrafia_desktop`.
 
 ### Controles (escritorio)
 | Control | Qué hace |
 |---|---|
-| Trackbar **Kernel propio k** | tamaño del kernel de trazo (1→61). Es el que "satura" la CPU: costo O(k²) |
+| Trackbar **Kernel propio k** | tamaño del kernel de difusión de tinta (3→61). Es el que "satura" la carga: costo O(k²) |
 | Trackbar **Bilateral d** | ventana del filtro bilateral, también O(d²) |
-| **Umbral bordes**, **Espaciado trama**, **Morfología** | ajustan la estética |
+| Trackbar **Umbral bordes** | umbral sobre \|Laplaciano\|: más alto = menos contornos |
+| Trackbar **Niveles color** | número de tintas de la paleta (2→8) |
+| Trackbar **Morfologia** | grosor del contorno (dilatación) |
 | Trackbar **Etapa** | qué etapa se ve en la cara frontal del cubo (Original → Final) |
 | `m` | modo CPU / GPU / Ambos (comparativa en vivo) |
 | `a` | rotación automática del cubo on/off (el mouse siempre lo rota; no se usa `k` porque en VTK exporta la escena a .obj) |
 | `b` | **benchmark automático**: barre k = 3…61 y guarda `benchmark_sweep.csv` |
 | `f` | invierte la textura si en su versión de VTK aparece al revés |
-| `ESC` / `q` | salir |
+| `ESC` (Controles) / `q`, `e` (ventana 3D) | salir |
 
-El cubo muestra 6 caras: frente = etapa elegida, atrás = original, izquierda = bordes,
-derecha = tramado, arriba = trazo, abajo = ecualizada. Las métricas salen en el HUD 3D y en la
-ventana "Controles"; además cada frame se guarda en `benchmark_live.csv`.
+El cubo muestra 6 caras: frente = etapa elegida, atrás = original, izquierda = contorno,
+derecha = posterizada, arriba = tono limpio (kernel propio), abajo = ecualizada. Las métricas
+salen en el HUD 3D y en la ventana "Controles"; además cada frame se guarda en `benchmark_live.csv`.
 
 **Demostrar consumo de GPU en vivo:** `nvidia-smi -l 1`, `sudo intel_gpu_top` o `radeontop`
 (Linux); Administrador de tareas → Rendimiento → GPU (Windows); Monitor de Actividad → Ventana →
@@ -105,8 +114,9 @@ Historial de GPU (Mac M1). Cambien con `m` entre CPU y GPU y muestren cómo sube
 y devuelvan el frame tal cual; cuando eso funcione, activen el efecto.
 
 La app muestra **original | efecto** en pantalla dividida (switch), un selector de **etapa
-intermedia**, selector de **modo CPU/GPU/Ambos**, SeekBars de kernel/bilateral/umbral/trama y
-el panel de **ms CPU, ms GPU, speedup, FPS, RAM, %CPU** y el nombre del dispositivo OpenCL.
+intermedia**, selector de **modo CPU/GPU/Ambos**, SeekBars de kernel / bilateral / umbral /
+niveles de color / morfología y el panel de **ms CPU, ms GPU, speedup, FPS, RAM, %CPU** y el
+nombre del dispositivo OpenCL.
 
 **OpenCL en el celular:** en el manifiesto se declara `<uses-native-library android:name="libOpenCL.so">`;
 sin eso, desde Android 12 OpenCV no puede cargar el driver y el modo "GPU" corre en CPU. Si el
@@ -119,13 +129,16 @@ Para la gráfica de Android: anoten los ms que muestra la app para k = 3, 7, 11,
 
 ---
 
-## 4. Gráficas para el informe
+## 4. Gráficas e imagen de etapas para el informe
 ```bash
 cd tools
 python plot_benchmark.py --dir ../desktop/build --out ../docs/graficas
+python prototipo_efecto.py            # regenera docs/etapas_efecto.png
 ```
-Genera: tiempo vs tamaño de kernel (CPU vs GPU), speedup, FPS por modo, RAM por modo, FPS en el
-tiempo y `resumen_por_modo.csv`. Cubre los 3 puntos del informe (FPS, memoria, explicación).
+`plot_benchmark.py` genera: tiempo vs tamaño de kernel (CPU vs GPU), speedup, FPS por modo, RAM
+por modo, FPS en el tiempo y `resumen_por_modo.csv`. Cubre los 3 puntos del informe (FPS,
+memoria, explicación). `prototipo_efecto.py` es una réplica 1:1 del header C++ (mismos
+parámetros por defecto) y acepta otra imagen: `python prototipo_efecto.py foto.jpg`.
 
 ---
 
@@ -136,19 +149,24 @@ flowchart LR
     CAM[Cámara / video\nBGR 640x480] --> SEL{Modo}
     SEL -->|cv::Mat| CPU[Pipeline CPU\nRAM]
     SEL -->|copyTo → cv::UMat| GPU[Pipeline OpenCL\nVRAM]
-    subgraph Pipeline Plumilla - mismo código plantilla
-      G[Gris] --> EQ[1 Ecualización] --> BIL[2 Bilateral]
-      BIL --> MED[Mediana] --> LAP[3 Laplaciano + umbral] --> MOR[4 Apertura + dilatación]
-      BIL --> MIX[Tono + grano] --> K[5 Kernel propio 45°\nfilter2D] --> HAT[Tramado\ncompare/AND/OR/NOT]
-      MOR --> COMB[Tramado AND NOT bordes]
-      HAT --> COMB --> LUT[6 LUT tinta/papel]
+    subgraph Pipeline Serigrafía - mismo código plantilla
+      YCC[YCrCb] --> EQ[1 Ecualización parcial de Y] --> BIL[2 Bilateral a color]
+      BIL --> G[3 Gris] --> K[4 Kernel propio Hann\nfilter2D] --> CL[5 Mediana + apertura + cierre]
+      CL --> LV[6 LUT niveles] --> LAP[7 Laplaciano + umbral] --> MOR[8 Cierre + apertura + dilatación]
+      CL --> PAL[6 LUT paleta 3 canales]
+      PAL --> OUT[9 setTo tinta con máscara de contorno]
+      MOR --> OUT
     end
     CPU --> T1[chrono ms]
     GPU --> F[ocl::finish] --> T2[chrono ms]
-    LUT --> VTK[Escritorio: textura WImage3D\nen cubo cv::viz rotando]
-    LUT --> AND[Android: JNI → pantalla\noriginal | efecto]
+    OUT --> VTK[Escritorio: textura WImage3D\nen cubo cv::viz rotando]
+    OUT --> AND[Android: JNI → pantalla\noriginal | efecto]
     T1 & T2 --> MET[HUD + CSV:\nms, speedup, FPS, RAM, %CPU]
 ```
+
+**Decisión clave:** el pipeline es una plantilla `SerigrafiaPipeline<M>`. Con `M = cv::Mat`
+corre en CPU; con `M = cv::UMat` OpenCV despacha a kernels OpenCL (T-API). Mismas operaciones
+en el mismo orden ⇒ comparación CPU vs GPU justa, y el mismo header sirve en escritorio y Android.
 
 ---
 
@@ -156,29 +174,54 @@ flowchart LR
 
 | # | Etapa | Fórmula / idea | Por qué |
 |---|---|---|---|
-| 1 | **Ecualización** | sₖ = (L−1)·Σⱼ≤ₖ p(rⱼ)  (CDF del histograma) | Reparte los niveles de gris; atenúa iluminación pobre o desigual |
-| 2 | **Bilateral** | w(p,q) = G_σs(‖p−q‖)·G_σr(\|I_p−I_q\|) | Suaviza zonas planas sin borrar bordes (el peso cae si los píxeles son de distinto tono) |
-| 3 | **Mediana + Laplaciano** | ∇²I = ∂²I/∂x² + ∂²I/∂y²; kernel [0 1 0; 1 −4 1; 0 1 0] | La mediana quita ruido impulsivo; el Laplaciano (2ª derivada) responde a cambios bruscos → contornos. Umbral sobre \|∇²I\| |
-| 4 | **Morfología** | Apertura = erosión→dilatación; luego dilatación | La apertura elimina puntos sueltos; la dilatación engrosa la línea como un trazo de pluma |
-| 5 | **Kernel propio** | ver abajo | Genera la textura de trazo diagonal |
-| 5b | **Tramado** | tinta = ⋃ᵢ [(trazo < Tᵢ) ∧ patrónᵢ] | Más oscuro ⇒ más capas de líneas (45°, −45°, horizontal, vertical) |
-| 6 | **LUT** | c(v) = tinta + (papel − tinta)·v/255 | Interpolación lineal punto a punto: blanco→crema, negro→tinta azul-sepia |
+| 1 | **Ecualización parcial de Y** | sₖ = (L−1)·Σⱼ≤ₖ p(rⱼ);  Y' = α·eq(Y) + (1−α)·Y, α = 0.5 | Solo la luminancia (YCrCb) para no alterar el tono de los colores; parcial para no amplificar el ruido del sensor en zonas planas |
+| 2 | **Bilateral a color** | w(p,q) = G_σs(‖p−q‖)·G_σr(‖I_p−I_q‖) | Aplana texturas sin mezclar colores en los bordes (el peso cae si los píxeles son de distinto color) |
+| 3 | **Gris** | Y = 0.299R + 0.587G + 0.114B | El resto trabaja sobre el tono; el color lo pone la paleta |
+| 4 | **Kernel propio** | ver abajo | "Difusión de tinta": simplifica las formas en manchas grandes antes de cuantizar |
+| 5 | **Mediana + apertura + cierre (gris)** | mediana del vecindario; apertura = erosión→dilatación; cierre = dilatación→erosión | Mediana: quita puntos aislados; apertura: borra manchitas claras; cierre: borra manchitas oscuras ⇒ manchas limpias |
+| 6 | **Posterización (LUT)** | nivel(v) = ⌊v·n/256⌋; color = paleta[round(nivel·7/(n−1))] | Reduce a n tintas planas; una LUT de 3 canales cuantiza y colorea en un solo paso |
+| 7 | **Laplaciano + umbral** | ∇²I = ∂²I/∂x² + ∂²I/∂y²; borde si \|∇²I\| > umbral | Se aplica sobre las manchas **ya cuantizadas**: dentro de una mancha vale 0, solo responde en la frontera entre tintas ⇒ contorno limpio sin textura |
+| 8 | **Morfología del contorno** | cierre 5×5 → apertura 3×3 → dilatación morphK | Cierre une trazos cortados, apertura quita puntos sueltos, dilatación engrosa la línea como tinta |
+| 9 | **Pantalla de contorno** | out = poster; out[bordes] = tinta | Manipulación de píxeles con máscara: se "imprime" la tinta más oscura sobre el contorno |
 
-### Kernel propio: gaussiano anisotrópico orientado a 45°
-Para un kernel k×k con coordenadas centradas x, y ∈ [−c, c], c = (k−1)/2:
+### Ejemplo de posterización con n = 4
+| Tono v | Nivel | LUT de niveles | Tinta |
+|---|---|---|---|
+| 0–63 | 0 | 0 | azul-negra |
+| 64–127 | 1 | 85 | rojo |
+| 128–191 | 2 | 170 | naranja |
+| 192–255 | 3 | 255 | crema |
 
-- Rotación 45°: **u = (x + y)/√2** (a lo largo del trazo), **v = (x − y)/√2** (a través)
-- **K(x,y) = exp(−u²/2σᵤ² − v²/2σᵥ²) / ΣK**, con σᵤ = k/4 (largo) y σᵥ = max(0.6, k/24) (angosto)
+La paleta fija (8 tintas) está ordenada de oscuro a claro por luminancia, así la imagen se sigue
+"leyendo" igual (lo oscuro sigue oscuro). Siempre se usan la más oscura y la más clara para
+máximo contraste.
+
+### Kernel propio: ventana de Hann circular (coseno alzado radial)
+Para un kernel k×k con coordenadas centradas x, y ∈ [−c, c], c = (k−1)/2, R = c + 1:
+
+- **r = √(x² + y²)**
+- **K(x,y) = ½·(1 + cos(π·r/R))** si r < R, 0 en otro caso; luego **K /= ΣK**
+
+Ejemplo k = 3 (c = 1, R = 2): centro 1, lados 0.5, esquinas ≈ 0.197; ΣK ≈ 3.79 ⇒
+```
+[0.052 0.132 0.052]
+[0.132 0.264 0.132]
+[0.052 0.132 0.052]
+```
 
 Propiedades que deben saber explicar:
-- **ΣK = 1** → conserva el brillo medio (es un pasa-bajos, como el gaussiano normal).
-- Es **anisotrópico**: difumina mucho en la dirección u y casi nada en v. Aplicado al *grano*
-  (ruido aleatorio fijo, semilla 7) mezclado con el tono, el ruido se "estira" en rayas a 45°,
-  que parecen trazos de lápiz. Si σᵤ = σᵥ sería un gaussiano isotrópico común.
-- **Costo O(k²) por píxel** → por eso es el control para saturar el procesamiento.
-- Matiz para la defensa: con kernels ≥ 11×11, `cv::filter2D` en CPU puede usar internamente una
-  convolución por **DFT** (teorema de convolución), así que el tiempo de CPU no crece exactamente
-  como k². Lo que se observa en la gráfica es real; esta es la explicación.
+- **ΣK = 1** → conserva el brillo medio (es un pasa-bajos).
+- **Isotrópico (soporte circular)**: difumina igual en todas las direcciones, como la tinta que
+  se expande en el papel. Las esquinas del k×k valen ≈ 0.
+- **Decae suave hasta 0** en el borde → evita el "anillado" de un filtro de caja (box) y las
+  manchas quedan redondeadas.
+- **Costo O(k²) por píxel** → por eso es el control para saturar el procesamiento
+  (640×480 con k = 61 ≈ 1 140 millones de multiplicaciones por frame).
+- Matiz para la defensa: con kernels grandes (≈ 11×11 o más), `cv::filter2D` en CPU puede usar
+  internamente una convolución por **DFT** (teorema de convolución), así que el tiempo de CPU no
+  crece exactamente como k². Lo que se observa en la gráfica es real; esta es la explicación.
+- Matiz del Laplaciano: `cv::Laplacian(..., ksize=3)` usa el kernel [2 0 2; 0 −8 0; 2 0 2]
+  (el clásico [0 1 0; 1 −4 1; 0 1 0] corresponde a ksize = 1).
 
 ### Por qué la GPU es más rápida (y cuándo no)
 Cada píxel de salida de una convolución es independiente → paralelismo masivo (miles de hilos
@@ -190,7 +233,9 @@ justamente lo que debe verse en la gráfica de speedup.
 ### Detalle clave de medición
 `cv::UMat` es **asíncrono**: las operaciones se encolan en la GPU y la función retorna antes de
 que terminen. Por eso `timeGpu()` llama a `cv::ocl::finish()` antes de detener `std::chrono`.
-Sin eso medirían tiempos falsamente bajos. El tiempo de GPU incluye la subida RAM→VRAM.
+Sin eso medirían tiempos falsamente bajos. El tiempo de GPU incluye la subida RAM→VRAM. El
+benchmark (`b`) hace 3 iteraciones de calentamiento y promedia 15 por cada k. Los números en
+pantalla se suavizan con una media móvil exponencial: v = 0.1·nuevo + 0.9·v.
 
 ### Del 2D al 3D (VTK)
 Cada cara del cubo es un `viz::WImage3D` (un plano con textura). Su pose global es
@@ -202,23 +247,25 @@ cambia en cada frame (vector de Rodrigues). Es una composición de transformacio
 
 ## 7. Preguntas probables en la defensa (practíquenlas los dos)
 
-1. *¿Por qué el bilateral y no un gaussiano?* — Preserva bordes por el término de rango G_σr.
-2. *¿Qué hace `ocl::finish()` y qué pasa si lo quitan?* — Sincroniza; sin él los ms de GPU salen falsos.
-3. *¿Por qué la primera ejecución en GPU es lenta?* — Compilación JIT de los kernels OpenCL.
-4. *¿Diferencia entre `cv::Mat` y `cv::UMat`?* — Mat vive en RAM y procesa la CPU; UMat puede vivir en memoria del dispositivo OpenCL y OpenCV despacha a kernels OpenCL de forma transparente.
-5. *Expliquen su kernel.* — Sección 6: fórmula, ΣK = 1, anisotropía, O(k²).
-6. *¿Por qué Laplaciano y no Sobel?* — Una sola pasada, isotrópico (detecta bordes en todas las direcciones), segunda derivada → cruces por cero; sensible al ruido, por eso va después de mediana y bilateral.
-7. *¿Qué es la apertura morfológica?* — Erosión seguida de dilatación: elimina objetos menores que el elemento estructurante sin encoger los grandes.
-8. *¿Cómo funciona el tramado?* — `compare` crea una máscara de píxeles más oscuros que Tᵢ; `AND` con el patrón deja solo las líneas en esas zonas; `OR` acumula capas; `NOT` invierte para tinta negra sobre papel blanco.
-9. *¿Por qué los buffers son miembros de la clase?* — Evita reservar memoria cada frame (en GPU eso costaría mucho).
-10. *¿Cómo calculan la RAM?* — `VmRSS` de `/proc/self/status` (Linux/Android), `GetProcessMemoryInfo` (Windows).
-11. *¿Cómo se coloca cada cara del cubo?* — Composición de afines (sección 6).
-12. *¿Cómo llega el frame de Java a C++?* — `getNativeObjAddr()` pasa el puntero del `cv::Mat`; en C++ se castea con `reinterpret_cast<cv::Mat*>`, sin copiar.
+1. *¿Por qué ecualizan solo Y y no B, G, R?* — Ecualizar cada canal por separado cambia el tono de los colores; Y es solo el brillo.
+2. *¿Por qué la ecualización es parcial?* — Con α = 1 el ruido del sensor en zonas planas se amplifica y aparece como grano.
+3. *¿Por qué el bilateral y no un gaussiano?* — Preserva bordes por el término de rango G_σr.
+4. *Expliquen su kernel.* — Sección 6: Hann circular, ΣK = 1, isotrópico, sin anillado, O(k²).
+5. *¿Por qué el Laplaciano va sobre la imagen posterizada y no sobre la foto?* — Dentro de una mancha la 2ª derivada es 0; solo responde en la frontera entre tintas ⇒ contorno limpio.
+6. *¿Diferencia entre apertura y cierre?* — Apertura (erosión→dilatación) elimina objetos claros menores que el elemento estructurante; cierre (dilatación→erosión) rellena huecos oscuros pequeños.
+7. *¿Qué es una LUT y por qué es rápida?* — Tabla precalculada de 256 entradas: cada píxel solo hace una búsqueda, sin cálculos.
+8. *¿Qué hace `ocl::finish()` y qué pasa si lo quitan?* — Sincroniza; sin él los ms de GPU salen falsos.
+9. *¿Por qué la primera ejecución en GPU es lenta?* — Compilación JIT de los kernels OpenCL.
+10. *¿Diferencia entre `cv::Mat` y `cv::UMat`?* — Mat vive en RAM y procesa la CPU; UMat puede vivir en memoria del dispositivo OpenCL y OpenCV despacha a kernels OpenCL de forma transparente.
+11. *¿Por qué los buffers son miembros de la clase?* — Evita reservar memoria cada frame (en GPU eso costaría mucho); `prepare()` solo recalcula kernel/LUT/elementos estructurantes si cambia un parámetro.
+12. *¿Cómo calculan la RAM y el %CPU?* — RAM: `VmRSS` de `/proc/self/status` (Linux/Android), `GetProcessMemoryInfo` (Windows). %CPU: Δ tiempo de CPU del proceso / Δ tiempo real.
+13. *¿Cómo se coloca cada cara del cubo?* — Composición de afines (sección 6).
+14. *¿Cómo llega el frame de Java a C++?* — `getNativeObjAddr()` pasa el puntero del `cv::Mat`; en C++ se castea con `reinterpret_cast<cv::Mat*>`, sin copiar.
 
 **Reparto sugerido** (para que ambos sepan todo, pero cada uno lidere algo):
-- **Angélica:** efecto y matemática (`plumilla_effect.hpp`, sección 6), gráficas e informe.
+- **Angélica:** efecto y matemática (`serigrafia_effect.hpp`, sección 6), gráficas e informe.
 - **José:** escritorio + VTK (`main.cpp`), Android/JNI, benchmark y demo en vivo.
-- **Ambos:** practicar las 12 preguntas y el video en inglés. El factor de sustentación es individual.
+- **Ambos:** practicar las preguntas y el video en inglés. El factor de sustentación es individual.
 
 ---
 
@@ -226,11 +273,11 @@ cambia en cada frame (vector de Rodrigues). Es una composición de transformacio
 
 | Criterio | Dónde se cumple |
 |---|---|
-| Arquitectura multiplataforma (20%) | `desktop/` + `android/` comparten `common/plumilla_effect.hpp`; OpenCL en ambos |
-| Calidad y diseño del efecto (25%) | 4 filtros de clase (ecualización, bilateral, Laplaciano/mediana, morfología) + kernel propio con `filter2D` + manipulación de píxeles (patrones, LUT, AND/OR/NOT) |
+| Arquitectura multiplataforma (20%) | `desktop/` + `android/` comparten `common/serigrafia_effect.hpp`; OpenCL en ambos |
+| Calidad y diseño del efecto (25%) | Filtros de clase (ecualización, bilateral, mediana, Laplaciano, morfología) + kernel propio con `filter2D` + manipulación de píxeles (LUT de niveles y de paleta, máscara con `setTo`) |
 | Benchmark OpenCL (25%) | `Mat` vs `UMat`, trackbars/SeekBars de kernel y bilateral, ms en pantalla, barrido `b` |
 | Integración 3D VTK (30%) | cubo `WImage3D` rotando, interactivo con mouse; Android muestra original + efecto + etapas |
-| Informe: FPS, memoria, matemática | `tools/plot_benchmark.py` + secciones 5–6 |
+| Informe: FPS, memoria, matemática | `tools/plot_benchmark.py` + `tools/prototipo_efecto.py` + secciones 5–6 |
 
 ---
 
@@ -249,5 +296,5 @@ Referencias útiles para citar:
 - OpenCV Team, *opencv_contrib: módulo viz (3D Visualizer basado en VTK)*, https://github.com/opencv/opencv_contrib
 - C. Tomasi y R. Manduchi, "Bilateral filtering for gray and color images," ICCV 1998.
 - R. C. Gonzalez y R. E. Woods, *Digital Image Processing*, 4ª ed., Pearson, 2018 (ecualización, Laplaciano, morfología).
-- M. P. Salisbury et al., "Interactive pen-and-ink illustration," SIGGRAPH 1994 (inspiración del tramado).
-- Imagen de prueba `docs/etapas_efecto.png`: fotografía de la astronauta Eileen Collins (NASA, dominio público), incluida en scikit-image.
+- F. J. Harris, "On the use of windows for harmonic analysis with the discrete Fourier transform," Proc. IEEE, 1978 (ventana de Hann).
+- Imagen de prueba `docs/astronauta.png`: fotografía de la astronauta Eileen Collins (NASA, dominio público), incluida en scikit-image.

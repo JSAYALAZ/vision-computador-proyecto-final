@@ -5,7 +5,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="true" />
 
     <application
-        android:label="Plumilla OpenCL"
+        android:label="Serigrafia OpenCL"
         android:theme="@style/Theme.AppCompat.NoActionBar">
 
         <!-- Desde Android 12 (targetSdk 31+) hay que declarar las librerías

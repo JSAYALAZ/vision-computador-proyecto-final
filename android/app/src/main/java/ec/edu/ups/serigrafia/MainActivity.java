@@ -6,7 +6,7 @@
 //  Java solo captura la cámara y lee los controles. TODO el procesamiento
 //  ocurre en C++ (native-lib.cpp) a través de JNI.
 // =============================================================================
-package ec.edu.ups.plumilla;
+package ec.edu.ups.serigrafia;
 
 import android.os.Bundle;
 import android.util.Log;
@@ -30,7 +30,7 @@ import java.util.Locale;
 
 public class MainActivity extends CameraActivity implements CameraBridgeViewBase.CvCameraViewListener2 {
 
-    private static final String TAG = "Plumilla";
+    private static final String TAG = "Serigrafia";
 
     // ---- Métodos nativos (C++) ----
     private native String nativeInit();
@@ -59,7 +59,7 @@ public class MainActivity extends CameraActivity implements CameraBridgeViewBase
             Toast.makeText(this, "No se pudo cargar OpenCV", Toast.LENGTH_LONG).show();
             return;
         }
-        System.loadLibrary("plumilla");
+        System.loadLibrary("serigrafia");
         oclInfo = nativeInit();
         Log.i(TAG, oclInfo);
 

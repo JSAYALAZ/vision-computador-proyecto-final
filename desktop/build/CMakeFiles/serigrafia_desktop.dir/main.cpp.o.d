@@ -1,4 +1,4 @@
-CMakeFiles/plumilla_desktop.dir/main.cpp.o: \
+CMakeFiles/serigrafia_desktop.dir/main.cpp.o: \
  /home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/desktop/main.cpp \
  /usr/include/stdc-predef.h /usr/include/opencv5/opencv2/core.hpp \
  /usr/include/opencv5/opencv2/core/cvdef.h \

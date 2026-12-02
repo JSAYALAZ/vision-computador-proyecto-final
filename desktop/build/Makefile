@@ -117,17 +117,17 @@ depend:
 .PHONY : depend
 
 #=============================================================================
-# Target rules for targets named plumilla_desktop
+# Target rules for targets named serigrafia_desktop
 
 # Build rule for target.
-plumilla_desktop: cmake_check_build_system
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 plumilla_desktop
-.PHONY : plumilla_desktop
+serigrafia_desktop: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 serigrafia_desktop
+.PHONY : serigrafia_desktop
 
 # fast build rule for target.
-plumilla_desktop/fast:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/plumilla_desktop.dir/build.make CMakeFiles/plumilla_desktop.dir/build
-.PHONY : plumilla_desktop/fast
+serigrafia_desktop/fast:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/serigrafia_desktop.dir/build.make CMakeFiles/serigrafia_desktop.dir/build
+.PHONY : serigrafia_desktop/fast
 
 #=============================================================================
 # Convenience rules to build test dependencies.
@@ -142,7 +142,7 @@ main.o: main.cpp.o
 
 # target to build an object file
 main.cpp.o:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/plumilla_desktop.dir/build.make CMakeFiles/plumilla_desktop.dir/main.cpp.o
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/serigrafia_desktop.dir/build.make CMakeFiles/serigrafia_desktop.dir/main.cpp.o
 .PHONY : main.cpp.o
 
 main.i: main.cpp.i
@@ -150,7 +150,7 @@ main.i: main.cpp.i
 
 # target to preprocess a source file
 main.cpp.i:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/plumilla_desktop.dir/build.make CMakeFiles/plumilla_desktop.dir/main.cpp.i
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/serigrafia_desktop.dir/build.make CMakeFiles/serigrafia_desktop.dir/main.cpp.i
 .PHONY : main.cpp.i
 
 main.s: main.cpp.s
@@ -158,7 +158,7 @@ main.s: main.cpp.s
 
 # target to generate assembly for a file
 main.cpp.s:
-	$(MAKE) $(MAKESILENT) -f CMakeFiles/plumilla_desktop.dir/build.make CMakeFiles/plumilla_desktop.dir/main.cpp.s
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/serigrafia_desktop.dir/build.make CMakeFiles/serigrafia_desktop.dir/main.cpp.s
 .PHONY : main.cpp.s
 
 # Help Target
@@ -169,7 +169,7 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
-	@echo "... plumilla_desktop"
+	@echo "... serigrafia_desktop"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"
