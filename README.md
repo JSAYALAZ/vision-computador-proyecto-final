@@ -64,33 +64,65 @@ Verificación: en la salida de `cmake` deben aparecer **`OpenCL: YES`** y **`viz
 Instalar VTK (compilado con CMake o vcpkg: `vcpkg install vtk opencv4[contrib,vtk]`) y los
 drivers de la GPU (traen OpenCL). Luego `cmake -DOpenCV_DIR=...` igual que abajo.
 
-### Compilar y ejecutar
+### Compilar y ejecutar, paso a paso
+Todos los comandos parten de la carpeta raíz `proyecto_integrador_p1/`.
+
 ```bash
-cd desktop && mkdir build && cd build
-cmake .. -DCMAKE_BUILD_TYPE=Release        # o -DOpenCV_DIR=/ruta/opencv/build
-cmake --build . -j
-./serigrafia_desktop            # cámara 0
-./serigrafia_desktop 1          # cámara 1
-./serigrafia_desktop video.mp4  # archivo
+# 1. Configurar (solo la primera vez)
+cmake -S desktop -B desktop/build -DCMAKE_BUILD_TYPE=Release   # opcional: -DOpenCV_DIR=/ruta/opencv/build
+
+# 2. Compilar (repetir si cambian el código)
+cmake --build desktop/build -j
+
+# 3. Ejecutar
+cd desktop/build
+./serigrafia_desktop                   # cámara 0
+./serigrafia_desktop 1                 # cámara 1
+./serigrafia_desktop /ruta/video.mp4   # archivo de video (se repite al terminar)
 ```
+
+- Si `cmake` se queja de que el caché es de otra carpeta, borren `desktop/build/CMakeCache.txt`
+  y `desktop/build/CMakeFiles/`, y repitan el paso 1.
+- No acepta imágenes sueltas (`.png`, `.jpg`): se cierra tras el primer frame.
+- Los CSV se escriben en la carpeta desde la que se ejecuta. `benchmark_live.csv` **se sobrescribe
+  en cada ejecución** y `benchmark_sweep.csv` cada vez que se pulsa `b`: copien los que vayan a
+  usar en el informe.
 
 Si hay varias plataformas OpenCL (p. ej. NVIDIA + PoCL), la app elige el driver del fabricante.
 Para forzar un dispositivo: `OPENCV_OPENCL_DEVICE=NVIDIA:GPU: ./serigrafia_desktop`.
 
 ### Controles (escritorio)
-| Control | Qué hace |
+
+**Teclas.** Hagan clic primero en una de las dos ventanas; no funcionan desde la terminal.
+
+| Tecla | Ventana | Qué hace |
+|---|---|---|
+| `m` | cualquiera | cambia de modo: Ambos → CPU → GPU → Ambos (arranca en Ambos) |
+| `a` | cualquiera | rotación automática del cubo on/off |
+| `b` | cualquiera | **benchmark automático**: barre k = 3…59 y guarda `benchmark_sweep.csv`; esperar a que termine |
+| `f` | cualquiera | invierte la textura si aparece al revés |
+| `ESC` | Controles | salir |
+| `q` o `e` | Serigrafia 3D | salir |
+
+**Mouse (ventana 3D):** arrastrar con el botón izquierdo rota, `Shift` + arrastrar desplaza y
+la rueda acerca o aleja.
+
+**Teclas que conviene evitar en la ventana 3D.** Las define `cv::viz`, no este programa: `k`
+(exporta la escena a archivo), `j` (guarda una captura), `p` y `w` (cubo como puntos o malla; `s`
+restaura la superficie), `o` (proyección paralela), `F5` (modo vuelo). `h` imprime la ayuda de `viz`.
+
+**Trackbars (ventana Controles):**
+
+| Trackbar | Qué hace |
 |---|---|
-| Trackbar **Kernel propio k** | tamaño del kernel de difusión de tinta (3→61). Es el que "satura" la carga: costo O(k²) |
-| Trackbar **Bilateral d** | ventana del filtro bilateral, también O(d²) |
-| Trackbar **Umbral bordes** | umbral sobre \|Laplaciano\|: más alto = menos contornos |
-| Trackbar **Niveles color** | número de tintas de la paleta (2→8) |
-| Trackbar **Morfologia** | grosor del contorno (dilatación) |
-| Trackbar **Etapa** | qué etapa se ve en la cara frontal del cubo (Original → Final) |
-| `m` | modo CPU / GPU / Ambos (comparativa en vivo) |
-| `a` | rotación automática del cubo on/off (el mouse siempre lo rota; no se usa `k` porque en VTK exporta la escena a .obj) |
-| `b` | **benchmark automático**: barre k = 3…61 y guarda `benchmark_sweep.csv` |
-| `f` | invierte la textura si en su versión de VTK aparece al revés |
-| `ESC` (Controles) / `q`, `e` (ventana 3D) | salir |
+| **Kernel propio k** | tamaño del kernel de difusión de tinta (3→61). Es el que "satura" la carga: costo O(k²) |
+| **Bilateral d** | ventana del filtro bilateral (1→31), también O(d²) |
+| **Umbral bordes** | umbral sobre \|Laplaciano\| (1→150): más alto = menos contornos |
+| **Niveles color** | número de tintas de la paleta (2→8) |
+| **Morfologia** | grosor del contorno (1→9) |
+| **Etapa** | etapa de la cara frontal del cubo: 0 Original, 1 Ecualizada, 2 Bilateral, 3 Contorno, 4 Difusión, 5 Posterizada, 6 Final |
+
+Kernel, Bilateral y Morfologia usan valores impares; los pares se ajustan solos.
 
 El cubo muestra 6 caras: frente = etapa elegida, atrás = original, izquierda = contorno,
 derecha = posterizada, arriba = tono limpio (kernel propio), abajo = ecualizada. Las métricas
@@ -102,13 +134,59 @@ Historial de GPU (Mac M1). Cambien con `m` entre CPU y GPU y muestren cómo sube
 
 ---
 
-## 3. Compilación — ANDROID
+## 3. Compilación y ejecución — ANDROID
 
+Paquete (`namespace` y `applicationId`): **`ec.edu.ups.serigrafia`** · Actividad: `.MainActivity` ·
+Librería nativa: `libserigrafia.so` · Nombre en el celular: **Serigrafia OpenCL**.
+Requiere Android 7.0 (API 24) o superior y procesador `arm64-v8a`.
+
+### 3.1 Preparar la PC (una sola vez)
 1. Descargar **OpenCV Android SDK 4.10** desde https://opencv.org/releases y descomprimir.
 2. En `android/gradle.properties` poner la ruta: `opencvsdk=/ruta/OpenCV-android-sdk`.
-3. Abrir la carpeta `android/` en Android Studio, instalar **NDK** y **CMake 3.22.1**
-   (SDK Manager → SDK Tools). Ajustar `ndkVersion` en `app/build.gradle` a la instalada.
-4. Conectar el celular (depuración USB) y *Run*.
+   No quitar `kotlin.jvm.target.validation.mode=warning`: sin esa línea, el módulo `:opencv` no
+   compila (Java 1.8 contra Kotlin 17).
+3. En Android Studio instalar **NDK** y **CMake 3.22.1** (SDK Manager → SDK Tools) y ajustar
+   `ndkVersion` en `app/build.gradle` a la versión instalada (actual: `27.1.12297006`).
+
+### 3.2 Preparar el celular (una sola vez)
+1. Ajustes → Acerca del teléfono → tocar 7 veces el número de compilación (en Xiaomi, la versión
+   de MIUI/HyperOS).
+2. En Opciones de desarrollador activar **Depuración USB** y, en Xiaomi, también **Instalar vía USB**.
+3. Conectar por USB y aceptar la depuración.
+
+### 3.3 Opción A: Android Studio
+1. *File → Open* → carpeta `android/` y esperar el *Gradle Sync*.
+2. Elegir **app** y el celular en la barra superior, y pulsar **Run** (`Shift+F10`).
+3. Tocar **Instalar** en el celular y aceptar el permiso de **cámara**.
+
+### 3.4 Opción B: terminal
+Requiere JDK 17 y `adb` en el PATH (en Linux suele estar en `~/Android/Sdk/platform-tools/`), y
+`gradlew` en `android/`. Desde la raíz del proyecto:
+```bash
+cd android
+adb devices                          # 1. el celular debe aparecer como "device"
+./gradlew assembleDebug              # 2. compilar el APK
+adb install -r app/build/outputs/apk/debug/app-debug.apk        # 3. instalar (aceptar en el celular)
+adb shell am start -n ec.edu.ups.serigrafia/.MainActivity       # 4. abrir
+```
+Otros comandos útiles:
+```bash
+adb shell am force-stop ec.edu.ups.serigrafia   # cerrar la app
+adb uninstall ec.edu.ups.serigrafia             # desinstalar
+adb logcat -s Serigrafia                        # ver qué OpenCL detectó al arrancar
+```
+
+Para no usar cable, copien `app-debug.apk` al celular, ábranlo y permitan instalar apps de origen
+desconocido.
+
+| Problema | Solución |
+|---|---|
+| `INSTALL_FAILED_USER_RESTRICTED` | Se rechazó el aviso o falta *Instalar vía USB*: repetir y tocar **Instalar** |
+| El celular sale `unauthorized` | Desbloquearlo y aceptar el aviso de depuración USB |
+| `Activity class ... does not exist` | Nombre de paquete equivocado: usar `ec.edu.ups.serigrafia` |
+| `Inconsistent JVM-target compatibility` | Falta `kotlin.jvm.target.validation.mode=warning` en `gradle.properties` |
+
+### 3.5 Uso de la app
 
 **Primero un "Hola mundo" JNI:** si es la primera vez, comenten el cuerpo de `nativeProcess`
 y devuelvan el frame tal cual; cuando eso funcione, activen el efecto.
