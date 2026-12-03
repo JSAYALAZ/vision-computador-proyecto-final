@@ -1,7 +1,0 @@
-[
-{
-  "directory": "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/.cxx/Debug/b5ghl328/arm64-v8a",
-  "command": "/home/jose/Android/Sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-none-linux-android24 --sysroot=/home/jose/Android/Sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dserigrafia_EXPORTS -I/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/src/main/cpp/../../../../../common -isystem /home/jose/OpenCV-android-sdk/sdk/native/jni/include -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -Wformat -Werror=format-security  -std=c++17 -O3 -fno-limit-debug-info  -fPIC -o CMakeFiles/serigrafia.dir/native-lib.cpp.o -c /home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/src/main/cpp/native-lib.cpp",
-  "file": "/home/jose/Desktop/UPS/vision-por-computadora/proyecto_integrador_p1/android/app/src/main/cpp/native-lib.cpp"
-}
-]

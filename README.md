@@ -141,8 +141,29 @@ Librería nativa: `libserigrafia.so` · Nombre en el celular: **Serigrafia OpenC
 Requiere Android 7.0 (API 24) o superior y procesador `arm64-v8a`.
 
 ### 3.1 Preparar la PC (una sola vez)
-1. Descargar **OpenCV Android SDK 4.10** desde https://opencv.org/releases y descomprimir.
-2. En `android/gradle.properties` poner la ruta: `opencvsdk=/ruta/OpenCV-android-sdk`.
+1. Compilar **OpenCV 4.10 para Android con OpenCL**. El SDK descargable de opencv.org viene
+   **sin OpenCL**: con él, el modo GPU siempre corre en CPU. Requiere JDK 17, NDK 27.1 y CMake 3.22.1:
+   ```bash
+   mkdir ~/opencv-android-build && cd ~/opencv-android-build
+   git clone -b 4.10.0 --depth 1 https://github.com/opencv/opencv.git
+   # API 24, solo arm64-v8a y versiones de Gradle compatibles con JDK 17
+   sed -e "s/LEVEL', 32/LEVEL', 24/" -e "s/_SDK_VERSION', 32/_SDK_VERSION', 34/" \
+       -e "s/'7.3.1'/'8.5.2'/; s/'7.5.1'/'8.7'/; s/'1.8.20'/'1.9.24'/" \
+       -e '/armeabi-v7a\|x86/d' opencv/platforms/android/ndk-25.config.py > serigrafia.config.py
+   mkdir -p build gradle-home
+   echo kotlin.jvm.target.validation.mode=warning > gradle-home/gradle.properties
+   echo android.defaults.buildfeatures.buildconfig=true >> gradle-home/gradle.properties
+   export GRADLE_USER_HOME=$PWD/gradle-home ANDROID_HOME=~/Android/Sdk
+   python3 opencv/platforms/android/build_sdk.py --opencl --no_samples_build \
+       --use_android_buildtools --no_ccache --disable PROTOBUF --disable ADE \
+       --sdk_path ~/Android/Sdk --ndk_path ~/Android/Sdk/ndk/27.1.12297006 \
+       --modules_list core,imgproc,imgcodecs,videoio,calib3d,features2d,flann,video,java \
+       --config $PWD/serigrafia.config.py $PWD/build $PWD/opencv
+   cp -a build/OpenCV-android-sdk ~/OpenCV-android-sdk-opencl
+   grep "HAVE_OPENCL$" ~/OpenCV-android-sdk-opencl/sdk/native/jni/include/opencv2/cvconfig.h
+   ```
+   El último comando debe mostrar `#define HAVE_OPENCL`.
+2. En `android/gradle.properties` poner la ruta: `opencvsdk=/ruta/OpenCV-android-sdk-opencl`.
    No quitar `kotlin.jvm.target.validation.mode=warning`: sin esa línea, el módulo `:opencv` no
    compila (Java 1.8 contra Kotlin 17).
 3. En Android Studio instalar **NDK** y **CMake 3.22.1** (SDK Manager → SDK Tools) y ajustar
@@ -198,9 +219,10 @@ nombre del dispositivo OpenCL.
 
 **OpenCL en el celular:** en el manifiesto se declara `<uses-native-library android:name="libOpenCL.so">`;
 sin eso, desde Android 12 OpenCV no puede cargar el driver y el modo "GPU" corre en CPU. Si el
-panel dice *"OpenCL NO disponible"*, el teléfono no expone OpenCL a apps (pasa en algunos
-modelos): documéntenlo en el informe y prueben con otro celular (Adreno/Qualcomm y Mali suelen
-funcionar).
+panel dice *"OpenCL NO disponible"*, revisen en orden: (1) que `opencvsdk` apunte al SDK compilado
+con OpenCL (sección 3.1); (2) que el teléfono exponga OpenCL a las apps:
+`adb shell grep -i opencl /vendor/etc/public.libraries.txt`. Si el teléfono no lo expone, prueben
+con otro. Con ese mensaje, los "ms GPU" son en realidad CPU y no sirven para el benchmark.
 
 Para la gráfica de Android: anoten los ms que muestra la app para k = 3, 7, 11, … 59 en un
 `android_sweep.csv` con las columnas `kernel,bilateral_d,cpu_ms,gpu_ms,speedup,ram_mb`.

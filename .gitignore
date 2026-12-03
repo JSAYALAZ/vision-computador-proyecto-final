@@ -1,0 +1,40 @@
+# Gradle / Android
+.gradle/
+.cxx/
+.externalNativeBuild/
+build/
+local.properties
+*.apk
+*.aab
+*.hprof
+
+# Llaves de firma
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# C++ / CMake
+CMakeFiles/
+CMakeCache.txt
+*.o
+desktop/serigrafia_desktop
+/desktop/benchmark_*.csv
+
+# OpenCV clonado o compilado dentro del repo
+/opencv/
+/build_cv/
+/opencv-android-build/
+/OpenCV-android-sdk*/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
