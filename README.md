@@ -12,12 +12,19 @@ como textura de un cubo 3D en VTK) y en **Android** (JNI + C++).
 ![Etapas del efecto](docs/etapas_efecto.png)
 *Arriba: original, ecualizada (Y), bilateral. Abajo: tono limpio (kernel propio), contorno, resultado final.*
 
+```bash
+git clone https://github.com/JSAYALAZ/vision-computador-proyecto-final.git
+cd vision-computador-proyecto-final
+```
+
+Resultados medidos en escritorio: [docs/informe/RESULTADOS.md](docs/informe/RESULTADOS.md).
+
 ---
 
 ## 1. Estructura
 
 ```
-proyecto_integrador_p1/
+vision-computador-proyecto-final/
 ├── common/
 │   ├── serigrafia_effect.hpp ← EL EFECTO (compartido escritorio + Android)
 │   └── sys_metrics.hpp       ← RAM y %CPU del proceso (Linux/Android/Windows/macOS)
@@ -25,15 +32,19 @@ proyecto_integrador_p1/
 │   ├── main.cpp              ← cámara, trackbars, benchmark, cubo VTK (cv::viz)
 │   └── CMakeLists.txt
 ├── android/                  ← proyecto Android Studio (Java UI + C++ por JNI)
-│   ├── settings.gradle, build.gradle, gradle.properties
+│   ├── settings.gradle, build.gradle, gradle.properties, gradlew
 │   └── app/src/main/{AndroidManifest.xml, cpp/, java/, res/}
 ├── tools/
 │   ├── plot_benchmark.py     ← gráficas para el informe a partir de los CSV
 │   └── prototipo_efecto.py   ← el mismo efecto en Python (para explicar/afinar)
 └── docs/
     ├── astronauta.png        ← imagen de prueba
-    └── etapas_efecto.png     ← etapas intermedias (la genera prototipo_efecto.py)
+    ├── etapas_efecto.png     ← etapas intermedias (la genera prototipo_efecto.py)
+    └── informe/              ← RESULTADOS.md, capturas, datos, ejemplos y gráficas
 ```
+
+Las carpetas `build/`, `.gradle/` y `.cxx/`, la configuración del IDE y `local.properties` se
+generan en cada PC y no se versionan (ver `.gitignore`).
 
 ---
 
@@ -65,7 +76,7 @@ Instalar VTK (compilado con CMake o vcpkg: `vcpkg install vtk opencv4[contrib,vt
 drivers de la GPU (traen OpenCL). Luego `cmake -DOpenCV_DIR=...` igual que abajo.
 
 ### Compilar y ejecutar, paso a paso
-Todos los comandos parten de la carpeta raíz `proyecto_integrador_p1/`.
+Todos los comandos parten de la carpeta raíz del repositorio.
 
 ```bash
 # 1. Configurar (solo la primera vez)
@@ -141,8 +152,11 @@ Librería nativa: `libserigrafia.so` · Nombre en el celular: **Serigrafia OpenC
 Requiere Android 7.0 (API 24) o superior y procesador `arm64-v8a`.
 
 ### 3.1 Preparar la PC (una sola vez)
-1. Compilar **OpenCV 4.10 para Android con OpenCL**. El SDK descargable de opencv.org viene
-   **sin OpenCL**: con él, el modo GPU siempre corre en CPU. Requiere JDK 17, NDK 27.1 y CMake 3.22.1:
+1. En Android Studio instalar **NDK** y **CMake 3.22.1** (SDK Manager → SDK Tools) y ajustar
+   `ndkVersion` en `app/build.gradle` a la versión instalada (actual: `27.1.12297006`).
+2. Compilar **OpenCV 4.10 para Android con OpenCL**. El SDK descargable de opencv.org viene
+   **sin OpenCL**: con él, el modo GPU siempre corre en CPU. Con JDK 17 y las
+   herramientas del paso 1 (comandos para Linux):
    ```bash
    mkdir ~/opencv-android-build && cd ~/opencv-android-build
    git clone -b 4.10.0 --depth 1 https://github.com/opencv/opencv.git
@@ -153,7 +167,7 @@ Requiere Android 7.0 (API 24) o superior y procesador `arm64-v8a`.
    mkdir -p build gradle-home
    echo kotlin.jvm.target.validation.mode=warning > gradle-home/gradle.properties
    echo android.defaults.buildfeatures.buildconfig=true >> gradle-home/gradle.properties
-   export GRADLE_USER_HOME=$PWD/gradle-home ANDROID_HOME=~/Android/Sdk
+   GRADLE_USER_HOME=$PWD/gradle-home ANDROID_HOME=~/Android/Sdk \
    python3 opencv/platforms/android/build_sdk.py --opencl --no_samples_build \
        --use_android_buildtools --no_ccache --disable PROTOBUF --disable ADE \
        --sdk_path ~/Android/Sdk --ndk_path ~/Android/Sdk/ndk/27.1.12297006 \
@@ -162,12 +176,13 @@ Requiere Android 7.0 (API 24) o superior y procesador `arm64-v8a`.
    cp -a build/OpenCV-android-sdk ~/OpenCV-android-sdk-opencl
    grep "HAVE_OPENCL$" ~/OpenCV-android-sdk-opencl/sdk/native/jni/include/opencv2/cvconfig.h
    ```
-   El último comando debe mostrar `#define HAVE_OPENCL`.
-2. En `android/gradle.properties` poner la ruta: `opencvsdk=/ruta/OpenCV-android-sdk-opencl`.
+   El último comando debe mostrar `#define HAVE_OPENCL`. Después se puede borrar
+   `~/opencv-android-build`, pero no `~/OpenCV-android-sdk-opencl`: la app lo necesita para compilar.
+3. En `android/gradle.properties` poner la ruta: `opencvsdk=/ruta/OpenCV-android-sdk-opencl`.
    No quitar `kotlin.jvm.target.validation.mode=warning`: sin esa línea, el módulo `:opencv` no
    compila (Java 1.8 contra Kotlin 17).
-3. En Android Studio instalar **NDK** y **CMake 3.22.1** (SDK Manager → SDK Tools) y ajustar
-   `ndkVersion` en `app/build.gradle` a la versión instalada (actual: `27.1.12297006`).
+4. Si compilan por terminal, crear `android/local.properties` con la ruta del SDK de Android
+   (Android Studio lo genera solo al abrir el proyecto): `sdk.dir=/home/usuario/Android/Sdk`.
 
 ### 3.2 Preparar el celular (una sola vez)
 1. Ajustes → Acerca del teléfono → tocar 7 veces el número de compilación (en Xiaomi, la versión
@@ -224,6 +239,8 @@ con OpenCL (sección 3.1); (2) que el teléfono exponga OpenCL a las apps:
 `adb shell grep -i opencl /vendor/etc/public.libraries.txt`. Si el teléfono no lo expone, prueben
 con otro. Con ese mensaje, los "ms GPU" son en realidad CPU y no sirven para el benchmark.
 
+Probado en un Xiaomi 23117RA68G con Android 16: el panel muestra `Mali-G57 MC2 r0p1 | ARM | CUs=2`.
+
 Para la gráfica de Android: anoten los ms que muestra la app para k = 3, 7, 11, … 59 en un
 `android_sweep.csv` con las columnas `kernel,bilateral_d,cpu_ms,gpu_ms,speedup,ram_mb`.
 
@@ -246,22 +263,22 @@ parámetros por defecto) y acepta otra imagen: `python prototipo_efecto.py foto.
 
 ```mermaid
 flowchart LR
-    CAM[Cámara / video\nBGR 640x480] --> SEL{Modo}
-    SEL -->|cv::Mat| CPU[Pipeline CPU\nRAM]
-    SEL -->|copyTo → cv::UMat| GPU[Pipeline OpenCL\nVRAM]
-    subgraph Pipeline Serigrafía - mismo código plantilla
-      YCC[YCrCb] --> EQ[1 Ecualización parcial de Y] --> BIL[2 Bilateral a color]
-      BIL --> G[3 Gris] --> K[4 Kernel propio Hann\nfilter2D] --> CL[5 Mediana + apertura + cierre]
-      CL --> LV[6 LUT niveles] --> LAP[7 Laplaciano + umbral] --> MOR[8 Cierre + apertura + dilatación]
-      CL --> PAL[6 LUT paleta 3 canales]
-      PAL --> OUT[9 setTo tinta con máscara de contorno]
+    CAM["Cámara / video<br/>BGR 640x480"] --> SEL{Modo}
+    SEL -->|"cv::Mat"| CPU["Pipeline CPU<br/>RAM"]
+    SEL -->|"copyTo → cv::UMat"| GPU["Pipeline OpenCL<br/>VRAM"]
+    subgraph PIPE["Pipeline Serigrafía - mismo código plantilla"]
+      YCC["YCrCb"] --> EQ["1 Ecualización parcial de Y"] --> BIL["2 Bilateral a color"]
+      BIL --> G["3 Gris"] --> K["4 Kernel propio Hann<br/>filter2D"] --> CL["5 Mediana + apertura + cierre"]
+      CL --> LV["6 LUT niveles"] --> LAP["7 Laplaciano + umbral"] --> MOR["8 Cierre + apertura + dilatación"]
+      CL --> PAL["6 LUT paleta 3 canales"]
+      PAL --> OUT["9 setTo tinta con máscara de contorno"]
       MOR --> OUT
     end
-    CPU --> T1[chrono ms]
-    GPU --> F[ocl::finish] --> T2[chrono ms]
-    OUT --> VTK[Escritorio: textura WImage3D\nen cubo cv::viz rotando]
-    OUT --> AND[Android: JNI → pantalla\noriginal | efecto]
-    T1 & T2 --> MET[HUD + CSV:\nms, speedup, FPS, RAM, %CPU]
+    CPU --> T1["chrono ms"]
+    GPU --> F["ocl::finish"] --> T2["chrono ms"]
+    OUT --> VTK["Escritorio: textura WImage3D<br/>en cubo cv::viz rotando"]
+    OUT --> AND["Android: JNI → pantalla<br/>original | efecto"]
+    T1 & T2 --> MET["HUD + CSV:<br/>ms, speedup, FPS, RAM, %CPU"]
 ```
 
 **Decisión clave:** el pipeline es una plantilla `SerigrafiaPipeline<M>`. Con `M = cv::Mat`
